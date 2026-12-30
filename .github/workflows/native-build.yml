@@ -40,7 +40,6 @@ jobs:
           echo "THEOS=$RUNNER_TEMP/theos" >> "$GITHUB_ENV"
           mkdir -p "$RUNNER_TEMP/theos/sdks"
           ln -s "$TVOS_SDK_PATH" "$RUNNER_TEMP/theos/sdks/AppleTVOS.sdk"
-          "$RUNNER_TEMP/theos/bin/bootstrap.sh" || true
 
       - name: Compile LyricaTV
         shell: bash
@@ -57,7 +56,7 @@ jobs:
           mkdir -p build-artifacts
           cp "$DYLIB" build-artifacts/LyricaTV.dylib
           file build-artifacts/LyricaTV.dylib
-          xcrun --sdk appletvos lipo -info build-artifacts/LyricaTV.dylib || true
+          xcrun --sdk appletvos lipo -info build-artifacts/LyricaTV.dylib
           xcrun --sdk appletvos otool -L build-artifacts/LyricaTV.dylib
 
       - name: Upload unsigned diagnostic dylib
