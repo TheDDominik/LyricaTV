@@ -57,7 +57,7 @@ static const void *LyricaTVObserverKey = &LyricaTVObserverKey;
         LTVPlayerObserver *bridge = [LTVPlayerObserver new];
         objc_setAssociatedObject(self, LyricaTVObserverKey, bridge, OBJC_ASSOCIATION_RETAIN_NONATOMIC);
         %orig(bridge);
-        NSLog(@"[LyricaTV] attached diagnostic player observer to %@", NSStringFromClass([self class]));
+        NSLog(@"[LyricaTV] attached diagnostic player observer to %@", NSStringFromClass(object_getClass(self)));
     }
 }
 %end
