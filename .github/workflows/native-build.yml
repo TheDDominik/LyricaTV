@@ -46,7 +46,8 @@ jobs:
         run: |
           set -euo pipefail
           make clean
-          make messages=yes
+          # This artifact is deliberately unsigned; do not require ldid on the hosted runner.
+          make messages=yes TARGET_CODESIGN=/usr/bin/true
           DYLIB="$(find .theos -type f -name 'LyricaTV.dylib' -print -quit)"
           if [[ -z "$DYLIB" ]]; then
             echo "LyricaTV.dylib was not produced."
