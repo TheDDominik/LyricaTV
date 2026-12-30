@@ -7,7 +7,7 @@ TWEAK_NAME = LyricaTV
 LyricaTV_FILES = tweak/PlayerBridge.x lyrics/LTVLRCParser.m
 LyricaTV_CFLAGS = -fobjc-arc -Wall -Wextra
 LyricaTV_FRAMEWORKS = Foundation
-LyricaTV_LOGOS_DEFAULT_GENERATOR = MobileSubstrate
+LOGOS_DEFAULT_GENERATOR = MobileSubstrate
 
 include $(THEOS)/makefiles/common.mk
 include $(THEOS_MAKE_PATH)/tweak.mk
