@@ -1,0 +1,28 @@
+# Xcode / Theos
+.DS_Store
+DerivedData/
+.build/
+.theos/
+packages/
+obj/
+*.dSYM
+*.deb
+*.ipa
+*.dylib
+
+# Signing material — never commit these
+*.p12
+*.pfx
+*.mobileprovision
+*.provisionprofile
+*.pem
+*.p8
+*.key
+secrets/
+
+# Python
+__pycache__/
+.pytest_cache/
+*.py[cod]
+.venv/
+venv/
