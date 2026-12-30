@@ -1,0 +1,69 @@
+name: Native tvOS build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: native-tvos-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-diagnostic-dylib:
+    name: Build diagnostic tweak (unsigned)
+    runs-on: macos-26
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Select Xcode and inspect tvOS SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          SDK_PATH="$(xcrun --sdk appletvos --show-sdk-path)"
+          SDK_VERSION="$(xcrun --sdk appletvos --show-sdk-version)"
+          echo "tvOS SDK: $SDK_VERSION"
+          echo "TVOS_SDK_PATH=$SDK_PATH" >> "$GITHUB_ENV"
+
+      - name: Install Theos
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --recursive https://github.com/theos/theos.git "$RUNNER_TEMP/theos"
+          echo "THEOS=$RUNNER_TEMP/theos" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/theos/sdks"
+          ln -s "$TVOS_SDK_PATH" "$RUNNER_TEMP/theos/sdks/AppleTVOS.sdk"
+          "$RUNNER_TEMP/theos/bin/bootstrap.sh" || true
+
+      - name: Compile LyricaTV
+        shell: bash
+        run: |
+          set -euo pipefail
+          make clean
+          make messages=yes
+          DYLIB="$(find .theos -type f -name 'LyricaTV.dylib' -print -quit)"
+          if [[ -z "$DYLIB" ]]; then
+            echo "LyricaTV.dylib was not produced."
+            find .theos -maxdepth 6 -type f -print || true
+            exit 1
+          fi
+          mkdir -p build-artifacts
+          cp "$DYLIB" build-artifacts/LyricaTV.dylib
+          file build-artifacts/LyricaTV.dylib
+          xcrun --sdk appletvos lipo -info build-artifacts/LyricaTV.dylib || true
+          xcrun --sdk appletvos otool -L build-artifacts/LyricaTV.dylib
+
+      - name: Upload unsigned diagnostic dylib
+        uses: actions/upload-artifact@v4
+        with:
+          name: LyricaTV-unsigned-tvos-dylib
+          path: build-artifacts/LyricaTV.dylib
+          if-no-files-found: error
+          retention-days: 7
